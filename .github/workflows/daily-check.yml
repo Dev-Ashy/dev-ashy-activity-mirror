@@ -1,0 +1,40 @@
+﻿name: Daily Project Health Check
+
+on:
+  schedule:
+    - cron: '17 17 * * *'
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  daily-check:
+    name: Check Repository Health
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check README
+        run: |
+          if [ ! -s README.md ]; then
+            echo "README is missing or empty"
+            exit 1
+          fi
+
+          echo "README validation successful"
+
+      - name: Check workflow directory
+        run: |
+          if [ ! -d .github/workflows ]; then
+            echo "Workflow directory missing"
+            exit 1
+          fi
+
+          echo "Workflow directory exists"
+
+      - name: Finish
+        run: echo "Daily health check completed successfully."
